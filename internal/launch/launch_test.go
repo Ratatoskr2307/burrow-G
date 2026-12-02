@@ -37,9 +37,11 @@ func TestDetect(t *testing.T) {
 		{"GNOME Terminal started from tmux", map[string]string{"TMUX": tmuxSocket, "TERM": "xterm-256color", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "gnome-terminal"},
 		{"kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-kitty"}, "kitty"},
 		{"WezTerm", map[string]string{"WEZTERM_PANE": "0"}, "wezterm"},
+		{"Konsole", map[string]string{"KONSOLE_DBUS_SESSION": "/Sessions/1"}, "konsole"},
 		// A terminal started from GNOME Terminal inherits its variables; GNOME goes last.
 		{"kitty started from GNOME Terminal", map[string]string{"KITTY_WINDOW_ID": "1", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "kitty"},
 		{"WezTerm started from GNOME Terminal", map[string]string{"WEZTERM_PANE": "0", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "wezterm"},
+		{"Konsole started from GNOME Terminal", map[string]string{"KONSOLE_DBUS_SESSION": "/Sessions/1", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "konsole"},
 		{"tmux inside kitty", map[string]string{"TMUX": tmuxSocket, "TERM": "tmux-256color", "KITTY_WINDOW_ID": "1"}, "tmux"},
 		{"GoLand started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERMINAL_EMULATOR": jetbrains}, ""},
 	}

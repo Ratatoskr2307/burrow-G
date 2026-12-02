@@ -19,6 +19,7 @@ var detectors = []detector{
 	detectIDE,  // before the rest: an IDE started from a terminal inherits its variables
 	detectKitty,
 	detectWezTerm,
+	detectKonsole,
 	detectGnome, // last: terminals started from GNOME Terminal inherit its variables
 }
 
