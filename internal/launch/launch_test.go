@@ -35,9 +35,13 @@ func TestDetect(t *testing.T) {
 		// A program started from tmux inherits TMUX but sets its own TERM: the window would open in a hidden tmux.
 		{"GoLand started from tmux", map[string]string{"TMUX": tmuxSocket, "TERM": "xterm-256color", "TERMINAL_EMULATOR": jetbrains}, ""},
 		{"GNOME Terminal started from tmux", map[string]string{"TMUX": tmuxSocket, "TERM": "xterm-256color", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "gnome-terminal"},
+		{"kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-kitty"}, "kitty"},
 		{"WezTerm", map[string]string{"WEZTERM_PANE": "0"}, "wezterm"},
 		// A terminal started from GNOME Terminal inherits its variables; GNOME goes last.
+		{"kitty started from GNOME Terminal", map[string]string{"KITTY_WINDOW_ID": "1", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "kitty"},
 		{"WezTerm started from GNOME Terminal", map[string]string{"WEZTERM_PANE": "0", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "wezterm"},
+		{"tmux inside kitty", map[string]string{"TMUX": tmuxSocket, "TERM": "tmux-256color", "KITTY_WINDOW_ID": "1"}, "tmux"},
+		{"GoLand started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERMINAL_EMULATOR": jetbrains}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
