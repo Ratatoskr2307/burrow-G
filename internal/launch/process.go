@@ -11,7 +11,8 @@ import (
 )
 
 // How terminals run their command: start for one that keeps running (gnome-terminal),
-// run for one that returns at once and may print an error (tmux).
+// run for one that returns at once and may print an error (tmux), output when
+// its answer is needed too (wezterm prints the new pane's id).
 
 // start launches a program without waiting for it to finish.
 func start(name string, args ...string) error {
@@ -30,24 +31,30 @@ const runLimit = 5 * time.Second
 // run waits for a program that returns at once (tmux), so its error message
 // reaches the status line instead of being lost.
 func run(name string, args ...string) error {
+	_, err := runWithin(runLimit, name, args...)
+	return err
+}
+
+// output is run that also returns what the program printed.
+func output(name string, args ...string) (string, error) {
 	return runWithin(runLimit, name, args...)
 }
 
-func runWithin(limit time.Duration, name string, args ...string) error {
+func runWithin(limit time.Duration, name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
-	var stderr bytes.Buffer
+	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, name, args...)
-	cmd.Stderr = &stderr
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	cmd.WaitDelay = time.Second // don't wait on children that keep stderr open
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
-			return fmt.Errorf("%s: no answer after %s", name, limit)
+			return "", fmt.Errorf("%s: no answer after %s", name, limit)
 		}
 		if msg := strings.TrimSpace(stderr.String()); msg != "" {
-			return fmt.Errorf("%s: %s", name, msg)
+			return "", fmt.Errorf("%s: %s", name, msg)
 		}
-		return fmt.Errorf("%s: %w", name, err)
+		return "", fmt.Errorf("%s: %w", name, err)
 	}
-	return nil
+	return stdout.String(), nil
 }

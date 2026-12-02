@@ -16,8 +16,9 @@ type detector func(getenv func(string) string) (Terminal, bool)
 // detectors in the order Detect tries them.
 var detectors = []detector{
 	detectTmux, // first: tmux runs inside the other terminals and IDEs
-	detectIDE,  // before GNOME: an IDE started from GNOME inherits its variables
-	detectGnome,
+	detectIDE,  // before the rest: an IDE started from a terminal inherits its variables
+	detectWezTerm,
+	detectGnome, // last: terminals started from GNOME Terminal inherit its variables
 }
 
 // Detect returns the terminal we are running in, or nil if it is not supported.

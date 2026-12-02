@@ -17,7 +17,7 @@ func name(term Terminal) string {
 }
 
 // Which terminal wins when several match. Each terminal's own variables are
-// tested next to it (tmux_test.go, gnome_test.go).
+// tested next to it (tmux_test.go, wezterm_test.go, …).
 func TestDetect(t *testing.T) {
 	tests := []struct {
 		name string
@@ -35,6 +35,9 @@ func TestDetect(t *testing.T) {
 		// A program started from tmux inherits TMUX but sets its own TERM: the window would open in a hidden tmux.
 		{"GoLand started from tmux", map[string]string{"TMUX": tmuxSocket, "TERM": "xterm-256color", "TERMINAL_EMULATOR": jetbrains}, ""},
 		{"GNOME Terminal started from tmux", map[string]string{"TMUX": tmuxSocket, "TERM": "xterm-256color", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "gnome-terminal"},
+		{"WezTerm", map[string]string{"WEZTERM_PANE": "0"}, "wezterm"},
+		// A terminal started from GNOME Terminal inherits its variables; GNOME goes last.
+		{"WezTerm started from GNOME Terminal", map[string]string{"WEZTERM_PANE": "0", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "wezterm"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
