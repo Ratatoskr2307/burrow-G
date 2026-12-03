@@ -16,6 +16,12 @@ func name(term Terminal) string {
 	return term.Name()
 }
 
+// call is one program run by a fake run, start or output.
+type call struct {
+	name string
+	args []string
+}
+
 // Which terminal wins when several match. Each terminal's own variables are
 // tested next to it (tmux_test.go, wezterm_test.go, …).
 func TestDetect(t *testing.T) {
@@ -39,11 +45,17 @@ func TestDetect(t *testing.T) {
 		{"WezTerm", map[string]string{"WEZTERM_PANE": "0"}, "wezterm"},
 		{"Konsole", map[string]string{"KONSOLE_DBUS_SESSION": "/Sessions/1"}, "konsole"},
 		// A terminal started from GNOME Terminal inherits its variables; GNOME goes last.
-		{"kitty started from GNOME Terminal", map[string]string{"KITTY_WINDOW_ID": "1", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "kitty"},
+		{"kitty started from GNOME Terminal", map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-kitty", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "kitty"},
+		// Konsole and WezTerm keep the kitty variables they inherit, but set their own TERM.
+		{"Konsole started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "KITTY_LISTEN_ON": kittySocket, "TERM": "xterm-256color", "KONSOLE_DBUS_SESSION": "/Sessions/1"}, "konsole"},
+		{"WezTerm started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "KITTY_LISTEN_ON": kittySocket, "TERM": "xterm-256color", "WEZTERM_PANE": "0"}, "wezterm"},
+		// WezTerm and Konsole both use TERM=xterm-256color: nothing tells this case
+		// apart, and WezTerm wins (a known limit, in the README).
+		{"Konsole started from WezTerm", map[string]string{"WEZTERM_PANE": "0", "KONSOLE_DBUS_SESSION": "/Sessions/1"}, "wezterm"},
 		{"WezTerm started from GNOME Terminal", map[string]string{"WEZTERM_PANE": "0", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "wezterm"},
 		{"Konsole started from GNOME Terminal", map[string]string{"KONSOLE_DBUS_SESSION": "/Sessions/1", "GNOME_TERMINAL_SCREEN": gnomeScreen}, "konsole"},
 		{"tmux inside kitty", map[string]string{"TMUX": tmuxSocket, "TERM": "tmux-256color", "KITTY_WINDOW_ID": "1"}, "tmux"},
-		{"GoLand started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERMINAL_EMULATOR": jetbrains}, ""},
+		{"GoLand started from kitty", map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-kitty", "TERMINAL_EMULATOR": jetbrains}, ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

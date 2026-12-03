@@ -14,10 +14,12 @@ func TestDetectKitty(t *testing.T) {
 		want       string
 		wantSocket string
 	}{
-		{"remote control on", map[string]string{"KITTY_WINDOW_ID": "1", "KITTY_LISTEN_ON": kittySocket}, "kitty", kittySocket},
+		{"remote control on", map[string]string{"KITTY_WINDOW_ID": "1", "KITTY_LISTEN_ON": kittySocket, "TERM": "xterm-kitty"}, "kitty", kittySocket},
 		// Still kitty: enter must say how to turn remote control on, not resume in place.
-		{"remote control off", map[string]string{"KITTY_WINDOW_ID": "1"}, "kitty", ""},
-		{"no window", map[string]string{"KITTY_LISTEN_ON": kittySocket}, "", ""},
+		{"remote control off", map[string]string{"KITTY_WINDOW_ID": "1", "TERM": "xterm-kitty"}, "kitty", ""},
+		{"no window", map[string]string{"KITTY_LISTEN_ON": kittySocket, "TERM": "xterm-kitty"}, "", ""},
+		// A terminal started from kitty keeps KITTY_WINDOW_ID but sets its own TERM.
+		{"inherited KITTY_WINDOW_ID", map[string]string{"KITTY_WINDOW_ID": "1", "KITTY_LISTEN_ON": kittySocket, "TERM": "xterm-256color"}, "", ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

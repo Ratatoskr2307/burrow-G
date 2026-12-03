@@ -127,13 +127,17 @@ burrow-g help            show help
 | Terminal | Opens | Needs |
 |---|---|---|
 | **tmux** | a new window in the current session | — |
-| **kitty** | a new tab in burrow-G's window | remote control over a socket: `allow_remote_control socket-only` and `listen_on unix:@kitty` in `kitty.conf`, then restart kitty |
+| **kitty** | a new tab in burrow-G's window | remote control over a socket: `allow_remote_control socket-only` and `listen_on unix:/tmp/kitty` in `kitty.conf`, then restart kitty |
 | **WezTerm** | a new tab in burrow-G's window | — |
 | **Konsole** | a new tab in a Konsole window | "Run all Konsole windows in a single process" on (Settings → Configure Konsole → General); off, a new window |
 | **GNOME Terminal** | a new tab | — |
 
 Inside tmux, a tmux window wins over the outer terminal's tabs, even in an IDE terminal
-(tmux is recognised by its `TERM`, `tmux-*` or `screen-*`, as tmux requires). If the terminal
+(tmux is recognised by its `TERM`, `tmux-*` or `screen-*`, as tmux requires). kitty is
+recognised by its default `TERM`, `xterm-kitty`; with another `term` in `kitty.conf`, `enter`
+resumes in place. A Konsole started from WezTerm opens its tabs in WezTerm: nothing in the
+environment tells the two apart. Konsole panels in other apps (Yakuake, Dolphin, Kate) set
+Konsole's variables too, so there the session opens in Konsole. If the terminal
 can't open the tab (kitty without remote control, say), the status line says why. In other
 terminals (and IDE terminals such as GoLand's), `enter` resumes in the current terminal instead.
 

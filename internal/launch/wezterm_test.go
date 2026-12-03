@@ -43,12 +43,6 @@ func TestWezTermArgs(t *testing.T) {
 	}
 }
 
-// call is one program run by a fake output.
-type call struct {
-	name string
-	args []string
-}
-
 func TestWezTermOpenTab(t *testing.T) {
 	argv := []string{"codex", "resume", "x"}
 	tests := []struct {

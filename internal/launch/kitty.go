@@ -2,8 +2,9 @@ package launch
 
 import "errors"
 
-// errKittyRemoteOff says how to let burrow-G open kitty tabs.
-var errKittyRemoteOff = errors.New(`kitty: new tabs need remote control: add "allow_remote_control socket-only" and "listen_on unix:@kitty" to kitty.conf, then restart kitty`)
+// errKittyRemoteOff points to the README's kitty.conf lines; they don't fit
+// in the status line.
+var errKittyRemoteOff = errors.New("kitty: new tabs need remote control over a socket (see README)")
 
 // kitty opens a new tab in the kitty window burrow-G runs in, through kitty's
 // remote control socket.
@@ -13,11 +14,13 @@ type kitty struct {
 	run    func(name string, args ...string) error
 }
 
-// detectKitty matches a kitty window. Without a socket it still matches, so
+// detectKitty matches a kitty window. kitty sets TERM to xterm-kitty; a
+// terminal started from kitty keeps KITTY_WINDOW_ID but sets its own TERM, and
+// must not open tabs in that kitty. Without a socket it still matches, so
 // enter explains what to turn on instead of resuming in place.
 func detectKitty(getenv func(string) string) (Terminal, bool) {
 	window := getenv("KITTY_WINDOW_ID")
-	if window == "" {
+	if window == "" || getenv("TERM") != "xterm-kitty" {
 		return nil, false
 	}
 	return kitty{socket: getenv("KITTY_LISTEN_ON"), window: window, run: run}, true
