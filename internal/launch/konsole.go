@@ -3,7 +3,7 @@ package launch
 import "strings"
 
 // konsole opens a new tab in Konsole. The tab goes to a window of the running
-// Konsole only with "Run all Konsole windows in a single process" on (the
+// Konsole only with "Run all Konsole windows in a single process" on (off by
 // default); otherwise Konsole opens a new window.
 type konsole struct {
 	start func(name string, args ...string) error

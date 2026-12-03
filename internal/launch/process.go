@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -14,11 +15,14 @@ import (
 // run for one that returns at once and may print an error (tmux), output when
 // its answer is needed too (wezterm prints the new pane's id).
 
-// start launches a program without waiting for it to finish.
+// start launches a program without waiting for it to finish, in a session of
+// its own: closing burrow-G's terminal hangs up burrow-G's process group, which
+// would close a Konsole window it opened (single process off) and its agent.
 func start(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
 	cmd.Stdout, cmd.Stderr = nil, nil
 	cmd.Env = os.Environ()
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
 		return err
 	}
